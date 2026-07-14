@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de idade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0c101c;
+            overflow: hidden;
+        }
+
+        .wrapperRoot {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .wrapperRoot::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.08) saturate(0.3);
+            transform: scale(1.05);
+        }
+
+        .wrapperRoot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 25%, rgba(255, 100, 0, 0.10), transparent 45%),
+                radial-gradient(ellipse at 30% 75%, rgba(0, 150, 255, 0.08), transparent 40%),
+                linear-gradient(150deg, rgba(12, 16, 28, 0.15), rgba(12, 16, 28, 0.92));
+        }
+
+        .cardModule {
+            position: relative;
+            z-index: 2;
+            width: min(510px, 94vw);
+            background: #ffffff;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow:
+                0 90px 210px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cardModule:hover {
+            transform: translateY(-28px) scale(1.01) rotateX(2deg);
+            box-shadow: 0 110px 250px rgba(0, 0, 0, 0.75);
+        }
+
+        .cardTopStrip {
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b00, #0055a4, #ff6b00);
+            background-size: 300% 100%;
+            animation: stripPulse 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes stripPulse {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .cardBody {
+            padding: 56px 40px 40px;
+            text-align: center;
+        }
+
+        .cardIcon {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 30px;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #fff5f0, #ffe4d6);
+            border: 8px solid #ff6b00;
+            color: #7a2e00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: 900;
+            box-shadow: 0 20px 72px rgba(255, 107, 0, 0.3);
+            transition: 0.4s;
+            position: relative;
+            transform: rotate(0deg);
+        }
+
+        .cardIcon .starBadge {
+            position: absolute;
+            top: -14px;
+            right: -14px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #0055a4;
+            color: #fff;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 85, 164, 0.4);
+            opacity: 0;
+            transition: 0.4s;
+            transform: scale(0.5);
+        }
+
+        .cardModule:hover .cardIcon .starBadge {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .cardModule:hover .cardIcon {
+            border-color: #0055a4;
+            box-shadow: 0 20px 80px rgba(255, 107, 0, 0.5);
+            transform: rotate(8deg) scale(1.05);
+        }
+
+        .cardTitle {
+            font-size: 44px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .cardTitle .orangeBlueGrad {
+            background: linear-gradient(135deg, #ff6b00, #0055a4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cardDesc {
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 34px;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cardBtn {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 26px 24px;
+            background: linear-gradient(135deg, #ff6b00, #0055a4);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 18px 56px rgba(255, 107, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cardBtn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #e55a00, #00448a);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .cardBtn:hover::before {
+            opacity: 1;
+        }
+
+        .cardBtn:hover {
+            transform: translateY(-4px) scale(1.005);
+            box-shadow: 0 24px 68px rgba(255, 107, 0, 0.5);
+        }
+
+        .cardBtn:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .cardBtn .btnInner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .cardBtn .btnInner .portugalFlag {
+            display: inline-block;
+            font-size: 28px;
+        }
+
+        .cardFooter {
+            margin-top: 32px;
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cardFooter .label {
+            display: inline-block;
+            padding: 5px 24px;
+            border-radius: 20px;
+            background: #fff5f0;
+            color: #7a2e00;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border: 1px solid #ffd4c2;
+        }
+
+        .cardFooter .label.blue {
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-color: #bfdbfe;
+        }
+
+        .hiddenContentRoot {
+            display: none;
+        }
+
+        body.unlocked .cardModule {
+            display: none;
+        }
+
+        body.unlocked .hiddenContentRoot {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            padding: 72px 36px;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(500px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenContentRoot .bigEmoji {
+            font-size: 5.8rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        body.unlocked .hiddenContentRoot .bigTitle {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff8a33, #4dabf7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        body.unlocked .hiddenContentRoot .statusMsg {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenContentRoot .ringLoader {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.05);
+            border-top: 6px solid #ff6b00;
+            border-bottom: 6px solid #0055a4;
+            animation: ringSpin 0.8s linear infinite;
+            margin-top: 36px;
+        }
+
+        @keyframes ringSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .cardBody {
+                padding: 34px 18px 26px;
+            }
+            .cardTitle {
+                font-size: 34px;
+            }
+            .cardIcon {
+                width: 120px;
+                height: 120px;
+                font-size: 46px;
+                border-radius: 24px;
+            }
+            .cardBtn {
+                font-size: 19px;
+                padding: 22px 20px;
+            }
+            .cardIcon .starBadge {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+                top: -10px;
+                right: -10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapperRoot">
+    <section class="cardModule" id="cardModule" tabindex="0" role="button" aria-label="Confirmar maioridade">
+        <div class="cardTopStrip"></div>
+        <div class="cardBody">
+            <div class="cardIcon">
+                18+
+                <span class="starBadge">★</span>
+            </div>
+            <h1 class="cardTitle">
+                Verificação de <span class="orangeBlueGrad">idade</span>
+            </h1>
+            <p class="cardDesc">
+                Confirme que tem pelo menos 18 anos para aceder a este conteúdo.
+                Esta página é exclusiva para maiores de idade.
+            </p>
+            <button class="cardBtn" id="cardBtn">
+                <span class="btnInner">
+                    
+                    Confirmar e aceder
+                </span>
+            </button>
+            <div class="cardFooter">
+                <span class="label">✓ 18+</span>
+                Ao clicar confirma a sua maioridade
+                <span class="label blue">🔒</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenContentRoot" id="hiddenContentRoot">
+        <span class="bigEmoji">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusMsg">A carregar…</p>
+        <div class="ringLoader"></div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://google.com";
+        const module = document.getElementById("cardModule");
+        const btn = document.getElementById("cardBtn");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function redirectNow() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        module.addEventListener("click", redirectNow);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            redirectNow();
+        });
+
+        module.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                redirectNow();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
